@@ -124,7 +124,10 @@ final internal class HeartbeatService {
             }
 
             do {
-                currentInterval = try await self.gateway.performHeartbeat(interval: currentInterval)
+                // The device sends "Marco" every `Interval` seconds; waiting for
+                // exactly that long races with it and times out. Give it slack
+                // (idevice's own heartbeat client uses the same +5 s).
+                currentInterval = try await self.gateway.performHeartbeat(interval: currentInterval + 5)
                 lastBeatSuccessful = true
                 lastErrorDescription = nil
             } catch {
